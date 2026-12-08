@@ -1,115 +1,53 @@
-
 # TaskFlow — Gerenciador de Tarefas
 
-## Sobre o projeto
-
-O TaskFlow é uma aplicação web de gerenciamento de tarefas desenvolvida utilizando a stack MERN (MongoDB, Express, React e Node.js).
-
-O sistema permite que usuários criem contas, realizem login e gerenciem suas tarefas pessoais de forma organizada e segura.
-
-O projeto foi desenvolvido como trabalho acadêmico da disciplina de Desenvolvimento Web do curso de Sistemas de Informação da UniCatólica de Quixadá.
+Aplicação acadêmica de gerenciamento de tarefas feita com MongoDB, Express, React e Node.js. Usuários podem se cadastrar, entrar e administrar suas próprias tarefas.
 
 ## Funcionalidades
 
-- Cadastro de usuários.
-- Login com autenticação JWT.
-- Criação de tarefas.
-- Listagem de tarefas.
-- Edição de tarefas.
-- Exclusão de tarefas.
-- Gerenciamento de status.
-- Persistência de dados no MongoDB Atlas.
-- Isolamento de tarefas por usuário.
-- Validação de dados.
-- Logout.
+- Cadastro e login com senha protegida por bcrypt e token JWT.
+- CRUD de tarefas: criar, listar, editar e excluir.
+- Cada tarefa pertence ao usuário autenticado.
+- Status: pendente, em andamento ou concluída.
+- Interface React com início, cadastro, login e painel de tarefas.
 
-## Tecnologias utilizadas
+## Tecnologias
 
-### Frontend
+- Front-end: React, Vite, JavaScript e CSS.
+- Back-end: Node.js, Express, Mongoose, bcrypt, jsonwebtoken, cors e dotenv.
+- Banco de dados: MongoDB Atlas ou MongoDB local.
 
-- React
-- Vite
-- JavaScript
-- HTML5
-- CSS3
+## Requisitos
 
-### Backend
+- Node.js LTS e npm.
+- Git.
+- Uma instância MongoDB acessível. Para Atlas, crie um usuário de banco e libere o IP usado na conexão.
 
-- Node.js
-- Express
-- Mongoose
-- JSON Web Token (JWT)
-- Bcrypt
-- Dotenv
-- CORS
+## Instalação do zero
 
-### Banco de dados
-
-- MongoDB Atlas
-
-### Ferramentas de desenvolvimento
-
-- Visual Studio Code
-- Git
-- GitHub
-- GitHub Desktop
-
-## Arquitetura do sistema
-
-O projeto utiliza uma arquitetura cliente-servidor, na qual o frontend desenvolvido em React se comunica com uma API REST desenvolvida em Node.js e Express.
-
-A API é responsável pelas regras de negócio, autenticação, validação dos dados e comunicação com o MongoDB.
-
-## Estrutura do projeto
-
-```text
-taskflow-mern/
-├── backend/
-│   ├── controllers/
-│   ├── middlewares/
-│   ├── models/
-│   ├── routes/
-│   ├── server.js
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   └── package.json
-├── .gitignore
-└── README.md
-```
-
-## Como executar o projeto
-
-### Pré-requisitos
-
-- Node.js
-- npm
-- Git
-- Conta ou instância do MongoDB
-
-### 1. Clonar o repositório
+Clone o projeto e entre na pasta:
 
 ```bash
 git clone https://github.com/pablokjota/taskflow-mern.git
 cd taskflow-mern
 ```
 
-### 2. Configurar o backend
+### 1. Configure o back-end
 
 ```bash
 cd backend
 npm install
 ```
 
-Crie um arquivo `.env` dentro da pasta backend:
+Copie `backend/.env.example` para `backend/.env` e preencha os valores:
 
 ```env
 PORT=3000
-MONGO_URI=sua_string_de_conexao
-JWT_SECRET=sua_chave_secreta
+MONGO_URI=mongodb+srv://USUARIO:SENHA@CLUSTER/taskflow?retryWrites=true&w=majority
+JWT_SECRET=coloque-uma-chave-aleatoria-grande-aqui
+CORS_ORIGIN=http://localhost:5173
 ```
 
-Utilize uma chave secreta forte e não compartilhe o arquivo `.env`.
+Use no `MONGO_URI` a string fornecida pelo MongoDB. Se a senha contiver caracteres especiais, use a versão codificada para URL. Gere um `JWT_SECRET` único para cada ambiente. Nunca publique o arquivo `.env`.
 
 Inicie o servidor:
 
@@ -117,90 +55,92 @@ Inicie o servidor:
 node server.js
 ```
 
-O backend estará disponível em:
+A API fica em `http://localhost:3000`. A rota `GET /` informa se a API está respondendo.
 
-http://localhost:3000
+### 2. Configure o front-end
 
-### 3. Configurar o frontend
-
-Em outro terminal, a partir da raiz do projeto:
+Abra outro terminal na pasta raiz do projeto:
 
 ```bash
 cd frontend
 npm install
+```
+
+Copie `frontend/.env.example` para `frontend/.env` se a API estiver em outro endereço. Para desenvolvimento local, o valor padrão já aponta para `http://localhost:3000`.
+
+Inicie o Vite:
+
+```bash
 npm run dev
 ```
 
-O frontend estará disponível, normalmente, em:
+Abra o endereço exibido pelo Vite, normalmente `http://localhost:5173`.
 
-http://localhost:5173
-
-Caso o PowerShell bloqueie a execução do npm, utilize `npm.cmd` no lugar de `npm`.
-
-## Rotas da API
+## Endpoints
 
 ### Autenticação
 
-| Método | Rota | Descrição |
+| Método | Rota | Acesso |
 | --- | --- | --- |
-| POST | /api/auth/cadastro | Cadastrar usuário |
-| POST | /api/auth/login | Autenticar usuário |
+| POST | `/api/auth/cadastro` | Público |
+| POST | `/api/auth/login` | Público |
+
+Cadastro recebe `{ "nome": "...", "email": "...", "senha": "..." }`. Login recebe `{ "email": "...", "senha": "..." }`.
 
 ### Tarefas
 
-| Método | Rota | Descrição |
+| Método | Rota | Acesso |
 | --- | --- | --- |
-| GET | /api/tasks | Listar tarefas |
-| POST | /api/tasks | Criar tarefa |
-| PUT | /api/tasks/:id | Atualizar tarefa |
-| DELETE | /api/tasks/:id | Excluir tarefa |
+| GET | `/api/tasks` | JWT obrigatório |
+| POST | `/api/tasks` | JWT obrigatório |
+| PUT | `/api/tasks/:id` | JWT obrigatório |
+| DELETE | `/api/tasks/:id` | JWT obrigatório |
 
-Todas as rotas de tarefas exigem autenticação JWT.
+Envie o token recebido no login no cabeçalho `Authorization: Bearer <token>`. Uma tarefa pode receber `titulo`, `descricao` e `status`. O servidor associa o usuário pelo token e só permite acesso às tarefas desse usuário.
 
-## Segurança
+## Segurança implementada
 
-O sistema implementa os seguintes mecanismos de segurança:
+- Senhas armazenadas com hash bcrypt; o campo de senha não é retornado por consultas comuns.
+- JWT assinado com `JWT_SECRET`, com expiração.
+- Rotas de tarefas protegidas por middleware.
+- Consultas de edição e exclusão também filtram pelo usuário autenticado.
+- Validações de campos e de identificadores MongoDB.
+- CORS limitado à origem configurada em `CORS_ORIGIN`.
+- O React escapa texto interpolado na interface por padrão. Não use `dangerouslySetInnerHTML` com conteúdo recebido do usuário.
+- `.env` e demais arquivos de ambiente são ignorados pelo Git; só os exemplos sem segredos devem ser versionados.
 
-- Hash de senhas utilizando bcrypt.
-- Autenticação baseada em JWT.
-- Expiração do token em uma hora.
-- Middleware de proteção das rotas.
-- Controle de acesso às tarefas por usuário.
-- Validação de identificadores.
-- Validação dos campos recebidos.
-- Tratamento de erros.
-- Variáveis de ambiente para informações sensíveis.
+## Verificação antes da entrega
 
-## Testes realizados
+Este README descreve como executar o projeto; marque cada etapa somente depois de realizá-la em uma cópia limpa:
 
-Foram realizados testes manuais de funcionamento e segurança:
+- [ ] Fazer clone em uma pasta nova.
+- [ ] Configurar MongoDB, criar `backend/.env` a partir do exemplo e instalar dependências.
+- [ ] Iniciar o back-end e confirmar `GET http://localhost:3000/`.
+- [ ] Instalar e iniciar o front-end.
+- [ ] Criar uma conta, sair/entrar e testar criar, listar, editar e excluir tarefas.
+- [ ] Confirmar que uma conta não consegue ver ou alterar tarefas de outra.
+- [ ] Conferir no GitHub que os dois integrantes estão associados ao repositório e que há commits identificados de cada um.
+- [ ] Enviar o link do repositório no AVA/Moodle por cada integrante, conforme a orientação da disciplina.
 
-- [x] Cadastro e login de usuários.
-- [x] Criação de tarefas.
-- [x] Listagem de tarefas.
-- [x] Atualização de tarefas.
-- [x] Exclusão de tarefas.
-- [x] Persistência no MongoDB.
-- [x] Bloqueio de requisições sem token.
-- [x] Bloqueio de tokens inválidos.
-- [x] Bloqueio de edição de tarefas de outros usuários.
-- [x] Bloqueio de exclusão de tarefas de outros usuários.
-- [x] Validação de título obrigatório.
-- [x] Validação de status inválido.
+Não há testes automatizados configurados no repositório neste momento. Não considere os itens acima concluídos até executá-los no ambiente de entrega.
+
+## Colaboração pelo GitHub
+
+Trabalhem em branches curtas por funcionalidade e integrem por Pull Request para `main`. Cada integrante deve usar o próprio usuário GitHub e um e-mail associado à conta nos commits para que a contribuição apareça corretamente no histórico.
 
 ## Desenvolvedores
 
-- Pablo Kaiky barreto brito
-- Kayky barbosa maciel
+- Pablo Kaiky Barreto Brito
+- Kayky Barbosa Maciel
 
 ## Informações acadêmicas
 
 - Instituição: UniCatólica de Quixadá
 - Curso: Sistemas de Informação
 - Disciplina: Desenvolvimento Web
-- Professor: Wagner
+- Professor: Wagner Braga
 - Semestre: 2026.2
 
-## Status do projeto
+## Docker
 
-Aplicação funcional, com CRUD completo, autenticação de usuários e testes manuais de funcionamento e segurança realizados.
+Docker é opcional no checklist. Pode ser acrescentado depois que o fluxo local com MongoDB e a aplicação estiver validado.

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import './Dashboard.css'
 
-const API_URL = 'http://localhost:3000/api/tasks'
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000') + '/api/tasks'
 
 function Dashboard({ usuario, token, aoSair }) {
   const [tarefas, setTarefas] = useState([])
